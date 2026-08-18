@@ -1,0 +1,385 @@
+// BB Food Mobile — Prisma Schema
+// Database: PostgreSQL
+// Generated: production-grade restaurant ordering platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  CUSTOMER
+  RESTAURANT_OWNER
+  DELIVERY_DRIVER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING       // Just created, awaiting restaurant confirmation
+  CONFIRMED     // Restaurant accepted
+  PREPARING     // Kitchen is working on it
+  READY         // Ready for pickup / delivery
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CARD
+  CASH
+  APPLE_PAY
+  GOOGLE_PAY
+}
+
+enum ImageEntityType {
+  RESTAURANT
+  CATEGORY
+  MENU_ITEM
+  USER_AVATAR
+}
+
+// ─── Users ────────────────────────────────────────────────────────────────────
+
+model User {
+  id             String    @id @default(cuid())
+  firebaseUid    String    @unique @map("firebase_uid")
+  email          String    @unique
+  fullName       String    @map("full_name")
+  phoneNumber    String?   @map("phone_number")
+  avatarUrl      String?   @map("avatar_url")
+  role           UserRole  @default(CUSTOMER)
+  isActive       Boolean   @default(true) @map("is_active")
+  isEmailVerified Boolean  @default(false) @map("is_email_verified")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  addresses          Address[]
+  orders             Order[]
+  restaurantOwner    RestaurantOwner?
+  reviews            Review[]
+  deviceTokens       DeviceToken[]
+
+  @@map("users")
+}
+
+model Address {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  label        String   // "Home", "Work", etc.
+  street       String
+  city         String
+  postalCode   String   @map("postal_code")
+  country      String   @default("FR")
+  latitude     Float?
+  longitude    Float?
+  isDefault    Boolean  @default(false) @map("is_default")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("addresses")
+}
+
+model DeviceToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  platform  String   // "ios" | "android"
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("device_tokens")
+}
+
+// ─── Restaurants ──────────────────────────────────────────────────────────────
+
+model Restaurant {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  description     String?
+  logoUrl         String?  @map("logo_url")
+  bannerUrl       String?  @map("banner_url")
+  cuisine         String[] // ["French", "Burgers", "Tacos"]
+  phoneNumber     String?  @map("phone_number")
+  email           String?
+  street          String
+  city            String
+  postalCode      String   @map("postal_code")
+  country         String   @default("FR")
+  latitude        Float
+  longitude       Float
+  isOpen          Boolean  @default(true) @map("is_open")
+  isActive        Boolean  @default(true) @map("is_active")
+  isVerified      Boolean  @default(false) @map("is_verified")
+  averageRating   Float    @default(0) @map("average_rating")
+  totalReviews    Int      @default(0) @map("total_reviews")
+  deliveryRadius  Float    @default(5.0) @map("delivery_radius") // km
+  deliveryFee     Float    @default(0) @map("delivery_fee")
+  minimumOrder    Float    @default(0) @map("minimum_order")
+  estimatedTime   Int      @default(30) @map("estimated_time") // minutes
+  openingHours    Json?    @map("opening_hours") // { mon: { open: "09:00", close: "22:00" }, ... }
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  owners          RestaurantOwner[]
+  categories      MenuCategory[]
+  menuItems       MenuItem[]
+  orders          Order[]
+  reviews         Review[]
+  tables          RestaurantTable[]
+
+  @@map("restaurants")
+}
+
+model RestaurantOwner {
+  id           String     @id @default(cuid())
+  userId       String     @map("user_id")
+  restaurantId String     @map("restaurant_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, restaurantId])
+  @@map("restaurant_owners")
+}
+
+model RestaurantTable {
+  id           String     @id @default(cuid())
+  restaurantId String     @map("restaurant_id")
+  tableNumber  String     @map("table_number")
+  qrCodeUrl    String?    @map("qr_code_url")
+  isActive     Boolean    @default(true) @map("is_active")
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, tableNumber])
+  @@map("restaurant_tables")
+}
+
+// ─── Menu ─────────────────────────────────────────────────────────────────────
+
+model MenuCategory {
+  id           String     @id @default(cuid())
+  restaurantId String     @map("restaurant_id")
+  name         String
+  slug         String
+  description  String?
+  imageUrl     String?    @map("image_url")
+  sortOrder    Int        @default(0) @map("sort_order")
+  isActive     Boolean    @default(true) @map("is_active")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  menuItems    MenuItem[]
+
+  @@unique([restaurantId, slug])
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id             String       @id @default(cuid())
+  restaurantId   String       @map("restaurant_id")
+  categoryId     String       @map("category_id")
+  name           String
+  slug           String
+  description    String?
+  price          Float
+  imageUrl       String?      @map("image_url")
+  images         String[]     // Additional images
+  isAvailable    Boolean      @default(true) @map("is_available")
+  isPopular      Boolean      @default(false) @map("is_popular")
+  isHalal        Boolean      @default(false) @map("is_halal")
+  isVegetarian   Boolean      @default(false) @map("is_vegetarian")
+  allergens      String[]     // ["gluten", "dairy", ...]
+  calories       Int?
+  sortOrder      Int          @default(0) @map("sort_order")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  restaurant     Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category       MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  supplementGroups SupplementGroup[]
+  orderItems     OrderItem[]
+
+  @@unique([restaurantId, slug])
+  @@map("menu_items")
+}
+
+model SupplementGroup {
+  id          String       @id @default(cuid())
+  menuItemId  String       @map("menu_item_id")
+  name        String       // "Size", "Sauces", "Extras"
+  required    Boolean      @default(false)
+  multiple    Boolean      @default(false)
+  minSelect   Int          @default(0) @map("min_select")
+  maxSelect   Int?         @map("max_select")
+  sortOrder   Int          @default(0) @map("sort_order")
+  isActive    Boolean      @default(true) @map("is_active")
+
+  menuItem    MenuItem     @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  options     SupplementOption[]
+
+  @@map("supplement_groups")
+}
+
+model SupplementOption {
+  id          String          @id @default(cuid())
+  groupId     String          @map("group_id")
+  name        String
+  price       Float           @default(0)
+  isDefault   Boolean         @default(false) @map("is_default")
+  isActive    Boolean         @default(true) @map("is_active")
+  sortOrder   Int             @default(0) @map("sort_order")
+
+  group       SupplementGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@map("supplement_options")
+}
+
+// ─── Orders ───────────────────────────────────────────────────────────────────
+
+model Order {
+  id              String        @id @default(cuid())
+  orderNumber     String        @unique @map("order_number") // Human-readable: BB-2024-001
+  userId          String        @map("user_id")
+  restaurantId    String        @map("restaurant_id")
+  status          OrderStatus   @default(PENDING)
+  type            OrderType     @default(DINE_IN)
+  tableNumber     String?       @map("table_number")
+  deliveryAddress Json?         @map("delivery_address")
+  subtotal        Float
+  deliveryFee     Float         @default(0) @map("delivery_fee")
+  tax             Float         @default(0)
+  discount        Float         @default(0)
+  total           Float
+  notes           String?
+  estimatedTime   Int?          @map("estimated_time") // minutes
+  confirmedAt     DateTime?     @map("confirmed_at")
+  preparedAt      DateTime?     @map("prepared_at")
+  deliveredAt     DateTime?     @map("delivered_at")
+  cancelledAt     DateTime?     @map("cancelled_at")
+  cancellationReason String?   @map("cancellation_reason")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  user            User          @relation(fields: [userId], references: [id])
+  restaurant      Restaurant    @relation(fields: [restaurantId], references: [id])
+  items           OrderItem[]
+  payment         Payment?
+  statusHistory   OrderStatusHistory[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String   @map("order_id")
+  menuItemId   String   @map("menu_item_id")
+  name         String   // Snapshot at time of order
+  unitPrice    Float    @map("unit_price")
+  quantity     Int
+  totalPrice   Float    @map("total_price")
+  supplements  Json?    // Selected options snapshot
+  notes        String?
+
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem     MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String      @map("order_id")
+  status    OrderStatus
+  note      String?
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_status_history")
+}
+
+// ─── Payments ─────────────────────────────────────────────────────────────────
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String        @unique @map("order_id")
+  amount            Float
+  currency          String        @default("EUR")
+  method            PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  stripePaymentId   String?       @map("stripe_payment_id")
+  stripeClientSecret String?      @map("stripe_client_secret")
+  paidAt            DateTime?     @map("paid_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  order             Order         @relation(fields: [orderId], references: [id])
+
+  @@map("payments")
+}
+
+// ─── Reviews ──────────────────────────────────────────────────────────────────
+
+model Review {
+  id           String     @id @default(cuid())
+  userId       String     @map("user_id")
+  restaurantId String     @map("restaurant_id")
+  rating       Int        // 1-5
+  comment      String?
+  images       String[]
+  isVisible    Boolean    @default(true) @map("is_visible")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  user         User       @relation(fields: [userId], references: [id])
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@unique([userId, restaurantId])
+  @@map("reviews")
+}
+
+// ─── Media ────────────────────────────────────────────────────────────────────
+
+model Media {
+  id           String          @id @default(cuid())
+  entityType   ImageEntityType @map("entity_type")
+  entityId     String          @map("entity_id")
+  url          String
+  publicId     String          @map("public_id") // Cloudinary public_id
+  width        Int?
+  height       Int?
+  format       String?
+  bytes        Int?
+  createdAt    DateTime        @default(now()) @map("created_at")
+
+  @@map("media")
+}

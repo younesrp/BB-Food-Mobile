@@ -1,0 +1,242 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── BB Ember Design System ─────────────────────────────────────────────── */
+/* Fraunces (editorial) + Plus Jakarta Sans (UI) — warm ink, ember fire brand */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Ink — warm charcoal stack */
+  --ink-void: #050403;
+  --ink-base: #0A0908;
+  --ink-canvas: #0F0D0B;
+  --ink-surface: #161412;
+  --ink-elevated: #1E1B18;
+  --ink-overlay: #282422;
+
+  /* Ember — brand fire */
+  --ember: #C94E28;
+  --ember-bright: #E0653A;
+  --ember-glow: #F07848;
+  --ember-deep: #9E3A1C;
+  --ember-muted: rgba(201, 78, 40, 0.12);
+  --ember-border: rgba(201, 78, 40, 0.28);
+
+  /* Saffron — premium accent */
+  --saffron: #C9A45C;
+  --saffron-light: #DFC18A;
+  --saffron-muted: rgba(201, 164, 92, 0.12);
+
+  /* Cream — text hierarchy */
+  --cream-100: #FAF7F2;
+  --cream-400: #9A948A;
+  --cream-500: #736D64;
+  --cream-600: #524E47;
+
+  /* Semantic */
+  --success: #4A9B75;
+  --warning: #C4A035;
+  --danger: #C4453A;
+
+  /* Borders */
+  --border-subtle: rgba(250, 247, 242, 0.04);
+  --border-default: rgba(250, 247, 242, 0.08);
+  --border-strong: rgba(250, 247, 242, 0.14);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-emphasis: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 180ms;
+  --duration-normal: 280ms;
+  --duration-slow: 420ms;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(5, 4, 3, 0.24), 0 1px 3px rgba(5, 4, 3, 0.12);
+  --shadow-md: 0 4px 12px rgba(5, 4, 3, 0.28), 0 2px 4px rgba(5, 4, 3, 0.16);
+  --shadow-ember: 0 4px 24px rgba(201, 78, 40, 0.28), 0 1px 3px rgba(5, 4, 3, 0.20);
+  --shadow-inner: inset 0 1px 0 rgba(250, 247, 242, 0.06);
+
+  /* Legacy aliases */
+  --bg: var(--ink-base);
+  --surface: var(--ink-surface);
+  --elevated: var(--ink-elevated);
+  --brand: var(--ember);
+  --text-primary: var(--cream-100);
+  --text-secondary: var(--cream-400);
+  --text-muted: var(--cream-500);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--ink-base);
+  color: var(--cream-100);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.47;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(250, 247, 242, 0.10); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(250, 247, 242, 0.18); }
+
+::selection { background: rgba(201, 78, 40, 0.22); color: var(--cream-100); }
+:focus-visible { outline: 2px solid var(--ember-border); outline-offset: 2px; }
+
+/* ─── Typography utilities ─────────────────────────────────────────────────── */
+@layer utilities {
+  .font-display { font-family: 'Fraunces', Georgia, serif; }
+
+  .text-display {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 2.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+
+  .text-display-sm {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  .text-gradient-ember {
+    background: linear-gradient(135deg, var(--ember-deep) 0%, var(--ember) 50%, var(--ember-bright) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-saffron {
+    background: linear-gradient(135deg, #A8843E, var(--saffron), var(--saffron-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Surfaces */
+  .surface {
+    background: var(--ink-surface);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-inner);
+  }
+
+  .surface-elevated {
+    background: var(--ink-elevated);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md), var(--shadow-inner);
+  }
+
+  .surface-glass {
+    background: rgba(22, 20, 18, 0.72);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid var(--border-default);
+  }
+
+  /* Ember glow — signature CTA aura */
+  .glow-ember {
+    box-shadow: var(--shadow-ember);
+  }
+
+  .glow-ember-lg {
+    box-shadow: 0 8px 40px rgba(201, 78, 40, 0.32), 0 2px 8px rgba(5, 4, 3, 0.24);
+  }
+
+  /* Ambient background orbs */
+  .ambient-ember {
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201, 78, 40, 0.08) 0%, transparent 70%);
+  }
+
+  .ambient-saffron {
+    background: radial-gradient(ellipse 40% 30% at 80% 20%, rgba(201, 164, 92, 0.06) 0%, transparent 70%);
+  }
+}
+
+/* ─── Motion system ────────────────────────────────────────────────────────── */
+@layer utilities {
+  .animate-enter {
+    animation: bbEnter var(--duration-normal) var(--ease-enter) both;
+  }
+
+  .animate-enter-delay-1 { animation-delay: 60ms; }
+  .animate-enter-delay-2 { animation-delay: 120ms; }
+  .animate-enter-delay-3 { animation-delay: 180ms; }
+
+  .animate-fade { animation: bbFade var(--duration-fast) var(--ease-standard) both; }
+  .animate-slide-up { animation: bbSlideUp var(--duration-normal) var(--ease-enter) both; }
+  .animate-scale-in { animation: bbScaleIn var(--duration-normal) var(--ease-emphasis) both; }
+  .animate-pulse-ember { animation: bbPulseEmber 2.5s ease-in-out infinite; }
+}
+
+@keyframes bbEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bbFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bbSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bbScaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bbPulseEmber {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 78, 40, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(201, 78, 40, 0); }
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* Press interaction */
+@layer components {
+  .pressable {
+    transition: transform var(--duration-fast) var(--ease-standard),
+                box-shadow var(--duration-fast) var(--ease-standard),
+                background-color var(--duration-fast) var(--ease-standard);
+  }
+  .pressable:active { transform: scale(0.97); }
+
+  .btn-ember {
+    background: linear-gradient(135deg, var(--ember-deep) 0%, var(--ember) 50%, var(--ember-bright) 100%);
+    color: #FDFBF7;
+    font-weight: 600;
+    border: none;
+    box-shadow: var(--shadow-ember), inset 0 1px 0 rgba(250, 247, 242, 0.15);
+    transition: box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+  }
+  .btn-ember:hover { box-shadow: 0 6px 32px rgba(201, 78, 40, 0.38), inset 0 1px 0 rgba(250, 247, 242, 0.18); }
+  .btn-ember:active { transform: scale(0.97); }
+
+  .nav-pill-active {
+    background: var(--ember-muted);
+    color: var(--ember-bright);
+    box-shadow: inset 0 0 0 1px var(--ember-border);
+  }
+}

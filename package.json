@@ -1,0 +1,31 @@
+{
+  "name": "bb-food-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BB Food Mobile — Full-stack mobile food ordering platform",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared",
+    "dashboard"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run start --workspace=frontend",
+    "build:backend": "npm run build --workspace=backend",
+    "build:shared": "npm run build --workspace=shared",
+    "db:push": "npm run db:push --workspace=backend",
+    "db:migrate": "npm run db:migrate --workspace=backend",
+    "db:seed": "npm run db:seed --workspace=backend",
+    "db:studio": "npm run db:studio --workspace=backend",
+    "dev:dashboard": "npm run dev --workspace=dashboard",
+    "build:dashboard": "npm run build --workspace=dashboard",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
